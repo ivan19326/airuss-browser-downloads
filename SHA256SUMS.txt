@@ -1,1 +1,1 @@
-ef0d3df46bd2ea31bb5fc6e887bd162b1a39c84c2f34cf74001c59dd556ddbfa  AIRUSS-Mobile-Beta-0.9.1.apk
+dc7e08421c8bbb582761dbb674a90ee1e8a09679339ba69f7c9cfbc5edea9851  AIRUSS-Mobile-Beta-0.9.2.apk
