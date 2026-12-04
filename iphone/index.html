@@ -20,6 +20,19 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus
 .field{width:100%;margin:7px 0 12px;padding:12px 13px;border:1px solid #43648b;background:#081c30;color:#fff;border-radius:12px}.field::placeholder{color:#7d96b5}
 .page{display:none}.page.on{display:block}.nav{position:fixed;bottom:0;left:0;right:0;padding:12px max(12px,calc((100vw - 520px)/2 + 12px)) calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;gap:3px;border-top:1px solid #27445d;background:#07172bee;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:10}.nav button{background:none;border:0;color:#849ebc;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:52px}.nav button .ico{font-size:22px}.nav button.on{color:#98d7ff}
 .modal{display:none;position:fixed;inset:0;z-index:20;background:#020913d9;align-items:end;justify-content:center;padding:15px 12px calc(15px + env(safe-area-inset-bottom))}.modal.on{display:flex}.modalinner{background:#142c48;border:1px solid #41688e;border-radius:22px;padding:18px;width:min(100%,500px)}.modalinner h3{margin:0 0 12px}.modalinner p{color:#c1d0e3;line-height:1.5;font-size:13px}.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;color:#fff;background:#22456c;padding:12px 16px;border:1px solid #5381ad;border-radius:15px;opacity:0;pointer-events:none;max-width:90vw;font-size:12px}.toast.on{opacity:1}
+/* iPhone camera & video call */
+.camera-panel{border-radius:20px;overflow:hidden;background:#020916;position:relative;min-height:230px;border:1px solid #3c597e;display:grid;place-items:center}
+.camera-panel video{width:100%;height:auto;max-height:420px;aspect-ratio:3/4;object-fit:cover;display:none;background:#03070b}
+.camera-panel video.on{display:block}
+.camera-placeholder{text-align:center;padding:55px 20px;color:#a6c1df;font-size:14px;line-height:1.55}.camera-placeholder span{display:block;font-size:46px;margin-bottom:10px}
+.camera-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}
+.camera-actions .btn{width:100%;padding:10px 6px}
+.camera-status{color:#bbd7f0;min-height:25px;font-size:12px;margin:12px 0}
+.camera-output{display:none;margin:14px 0;padding:13px;border:1px solid #3b5f82;background:#0e2641;border-radius:16px}
+.camera-output.on{display:block}.camera-output img,.camera-output video{max-width:100%;width:100%;max-height:400px;object-fit:contain;border-radius:12px}
+.camera-output a{display:block;text-align:center;margin-top:12px;color:#a8e2ff;text-decoration:underline}
+.meet-link{overflow-wrap:anywhere;word-break:break-word;border:1px solid #35567b;border-radius:12px;background:#061a31;padding:12px;font-size:13px;color:#a9d8ff;line-height:1.5}
+.privacy-note{font-size:12px;line-height:1.5;color:#b1c8e1}
 </style></head>
 <body><main class="wrap"><header class="head"><div class="brand"><div class="logo">✦</div><div><div class="word">AIRUSS</div><div class="sub">MOBILE · IPHONE</div></div></div><button id="info" class="smallbtn" aria-label="Инструкция">ⓘ</button></header>
 <div class="tag"><span class="dot"></span> iOS WEB BETA 0.1 · Без APK</div>
@@ -27,9 +40,30 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus
 <div class="section"><div class="sectop"><h2>★ Избранное</h2><button class="smallbtn" id="addHome" aria-label="Добавить сайт">＋</button></div><div class="grid" id="homeFav"></div></div>
 <div class="section"><div class="sectop"><h2>✦ Нейросети</h2><span class="muted">Отдельные чаты</span></div><div class="grid" id="homeAi"></div></div>
 <div class="section"><div class="sectop"><h2>Сервисы</h2></div><div class="grid" id="homeDaily"></div></div>
+<div class="section"><div class="sectop"><h2>Камера и видеосвязь</h2><span class="muted">Новые функции</span></div>
+<div class="actions"><button class="btn primary" id="homeCamera">📷 Камера</button><button class="btn" id="homeVideo">📹 Видеосвязь</button></div></div>
 <div class="section"><div class="actions"><button id="install" class="btn primary">⌂ На экран iPhone</button><button id="more" class="btn">▦ Все сервисы</button></div></div></section>
 <section class="page" id="ai"><div class="section"><div class="sectop"><h2>✦ AI-чаты</h2></div><p class="muted">ChatGPT, Grok и остальные открываются на официальных сайтах. Входите в свой аккаунт; AIRUSS не читает переписку.</p><div class="list" id="aiList"></div></div></section>
-<section class="page" id="services"><div class="section"><div class="sectop"><h2>▦ Сервисы</h2></div><div class="list" id="servicesList"></div></div><div class="section"><h2>Связь</h2><div class="actions"><button class="btn" id="call">☎ Позвонить</button><button class="btn" id="sms">✉ SMS</button></div><p class="muted">Откроются стандартные приложения iPhone, доступ к контактам не запрашиваем.</p></div></section>
+<section class="page" id="services"><div class="section"><div class="sectop"><h2>▦ Сервисы</h2></div><div class="list" id="servicesList"></div></div><div class="section"><h2>Камера и видеосвязь</h2><div class="actions"><button class="btn primary" id="servicesCamera">📷 Открыть камеру</button><button class="btn primary" id="servicesVideo">📹 Видеозвонок</button></div></div><div class="section"><h2>Связь</h2><div class="actions"><button class="btn" id="call">☎ Позвонить</button><button class="btn" id="sms">✉ SMS</button></div><p class="muted">Откроются стандартные приложения iPhone, доступ к контактам не запрашиваем.</p></div></section>
+<section class="page" id="camera"><div class="section"><div class="sectop"><h2>📷 Камера AIRUSS</h2><button class="smallbtn" id="cameraBack" aria-label="Закрыть камеру">✕</button></div>
+<p class="muted">Снимай фото и короткие видео с iPhone. Доступ к камере включается только по нажатию. Ничего не отправляется на сервер AIRUSS.</p>
+<div class="camera-panel"><video id="cameraPreview" playsinline muted autoplay></video><div class="camera-placeholder" id="cameraEmpty"><span>📷</span>Камера выключена<br>Нажми «Включить камеру»</div></div>
+<div class="camera-status" id="cameraStatus" role="status">Камера выключена</div>
+<div class="camera-actions">
+<button class="btn primary" id="cameraStart">▶ Включить камеру</button><button class="btn" id="cameraFlip">↻ Перевернуть</button>
+<button class="btn" id="cameraPhoto">◎ Сделать фото</button><button class="btn" id="cameraRecord">● Запись видео</button>
+<button class="btn" id="cameraStopRecord">■ Остановить запись</button><button class="btn" id="cameraStop">✕ Выключить</button>
+</div>
+<div class="camera-output" id="cameraOutput"></div>
+<div class="card"><strong>Не работает встроенная камера?</strong><p>На некоторых версиях iOS Safari ограничивает видеопоток в веб-приложениях. Можно открыть стандартную камеру iPhone и выбрать сделанный файл.</p>
+<div class="actions"><label class="btn">📷 Фото iPhone<input id="nativePhoto" hidden type="file" accept="image/*" capture="environment"></label><label class="btn">📹 Видео iPhone<input id="nativeVideo" hidden type="file" accept="video/*" capture="environment"></label></div></div></div></section>
+<section class="page" id="videocall"><div class="section"><div class="sectop"><h2>📹 Видеосвязь AIRUSS</h2><button class="smallbtn" id="videoBack" aria-label="Назад">✕</button></div>
+<p class="muted">Создай видеокомнату и отправь другу ссылку. Для первой версии конференция открывается через Jitsi Meet — внешний сервис WebRTC, а не через собственный Jetson.</p>
+<div class="card"><strong>Новый видеозвонок</strong><p>Название комнаты случайное. Не публикуй ссылку открыто — любой получивший её может попробовать присоединиться.</p><button class="btn primary" style="width:100%" id="videoNew">＋ Создать комнату</button>
+<div id="callRoom" hidden><p class="muted">Ссылка-приглашение</p><div class="meet-link" id="callLink" aria-live="polite"></div><div class="camera-actions"><button class="btn primary" id="callJoin">📹 Войти в звонок</button><button class="btn" id="callShare">↗ Пригласить друга</button><button class="btn" id="callCopy">▤ Скопировать</button><button class="btn" id="callReset">↻ Новая комната</button></div></div>
+</div><div class="card"><strong>Войти к другу</strong><p>Вставь ссылку-приглашение Jitsi или название комнаты.</p><input class="field" id="joinInput" type="text" autocomplete="off" placeholder="https://meet.jit.si/..." maxlength="320"><button class="btn" style="width:100%" id="joinExisting">Присоединиться</button></div>
+<p class="privacy-note">При нажатии «Войти в звонок» ты покидаешь AIRUSS и переходишь на <strong>meet.jit.si</strong>. Там отдельно запросят камеру/микрофон; создателю встречи может понадобиться авторизация Jitsi. AIRUSS не получает видеопоток и не хранит звонки.</p>
+</div></section>
 <section class="page" id="favorites"><div class="section"><div class="sectop"><h2>★ Избранное</h2><button class="smallbtn" id="addFav" aria-label="Добавить сайт">＋</button></div><p class="muted">Добавляй любые HTTPS-сайты. Настройки сохраняются только на твоём iPhone.</p><div class="list" id="favList"></div></div></section>
 <section class="page" id="settings"><div class="section"><h2>⚙ Настройки</h2><div class="card"><strong>Установить на главный экран</strong><p>Открой Safari → Поделиться → «На экран Домой» → «Добавить». У AIRUSS появится значок.</p><button class="btn primary" id="guide">Показать инструкцию</button></div><div class="card"><strong>Голос</strong><p>Микрофон запускается только по нажатию. Safari может не поддерживать голосовое распознавание; постоянного прослушивания нет.</p><label><input id="tts" type="checkbox" checked> Озвучивать ответы</label></div><div class="card"><strong>Приватность</strong><p>Избранное хранится локально. Никаких API-ключей или личных паролей AIRUSS не собирает.</p><button class="btn" id="reset">Сбросить избранное</button></div><p class="muted">AIRUSS iPhone Web Beta 0.1 · не является нативным приложением TestFlight.</p></div></section></main>
 <nav class="nav" aria-label="Навигация"><button class="on" data-page="home"><span class="ico">⌂</span>Главная</button><button data-page="ai"><span class="ico">✦</span>AI-чаты</button><button data-page="services"><span class="ico">▦</span>Сервисы</button><button data-page="favorites"><span class="ico">★</span>Избранное</button><button data-page="settings"><span class="ico">⚙</span>Настройки</button></nav>
@@ -61,7 +95,7 @@ function tile(site,star=false){const div=el('div','tile');const b=el('button','m
 function row(site,mode){const div=el('div','entry');const info=el('div','info');info.append(el('div','n',site.name),el('div','url',site.url));info.onclick=()=>openSite(site.url);const b=el('button',null,mode==='remove'?'✕':'↗');b.type='button';b.onclick=()=>mode==='remove'?remove(site.url):openSite(site.url);div.append(info,b);return div}
 function render(){for(const [id,arr,stars] of [['homeFav',fav.slice(0,12),true],['homeAi',sites.filter(x=>x.group==='ai').slice(0,4),false],['homeDaily',sites.filter(x=>x.group==='daily').slice(0,12),false]]){const target=$(id);target.replaceChildren();arr.forEach(x=>target.append(tile(x,stars)))}
 for(const [id,arr,mode] of [['aiList',sites.filter(x=>x.group==='ai'),'open'],['servicesList',sites.filter(x=>x.group==='daily'),'open'],['favList',fav,'remove']]){const target=$(id);target.replaceChildren();if(!arr.length)target.append(el('p','muted','Пока пусто. Нажмите ＋'));arr.forEach(x=>target.append(row(x,mode)))}}
-function page(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.page===id));window.scrollTo(0,0)}
+function page(id){if(id!=="camera")stopCamera();document.querySelectorAll('.page').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x.dataset.page===id));window.scrollTo(0,0)}
 document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>page(x.dataset.page));
 function modal(title,build){$('modalTitle').textContent=title;const box=$('modalContent');box.replaceChildren();build(box);$('modal').classList.add('on')}
 function close(){$('modal').classList.remove('on')};$('closeModal').onclick=close;$('modal').onclick=e=>{if(e.target===$('modal'))close()};
@@ -72,9 +106,15 @@ $('info').onclick=guide;$('install').onclick=guide;$('guide').onclick=guide;$('m
 $('reset').onclick=()=>{if(confirm('Вернуть стандартное избранное?')){fav=defaults.map(id=>({...sites.find(x=>x.id===id)}));save();render()}};const voiceKey='airuss_iphone_tts';$('tts').checked=localStorage.getItem(voiceKey)!=='false';$('tts').onchange=()=>localStorage.setItem(voiceKey,String($('tts').checked));
 function phone(sms){modal(sms?'Написать SMS':'Позвонить',box=>{box.append(el('p','muted','iPhone откроет стандартное приложение. Ввод номера вручную — адресную книгу AIRUSS не читает.'));const n=el('input','field');n.type='tel';n.placeholder='+7 900 000 00 00';box.append(n);let message;if(sms){message=el('input','field');message.placeholder='Текст сообщения';box.append(message)}const b=el('button','btn primary',sms?'Открыть Сообщения':'Открыть Телефон');b.onclick=()=>{const digits=n.value.replace(/[\s()\-]/g,'');if(!/^\+?[0-9]{5,15}$/.test(digits)){show('Проверь номер');return}close();window.location.href=sms?'sms:'+digits+(message.value?'&body='+encodeURIComponent(message.value):''):'tel:'+digits};box.append(b)})}
 $('call').onclick=()=>phone(false);$('sms').onclick=()=>phone(true);
+for(const id of ['homeCamera','servicesCamera'])$(id).onclick=()=>page('camera');
+for(const id of ['homeVideo','servicesVideo'])$(id).onclick=()=>page('videocall');
+$('cameraBack').onclick=()=>page('home');$('videoBack').onclick=()=>page('home');
+
 function say(message){if(!$('tts').checked||!window.speechSynthesis)return;try{speechSynthesis.cancel();const v=new SpeechSynthesisUtterance(message);v.lang='ru-RU';speechSynthesis.speak(v)}catch{}}
 function execute(raw){let q=raw.toLowerCase().replace(/ё/g,'е').trim().replace(/^(?:айрусс?|аирусс?)[, ]*/,'').replace(/^(?:а теперь|потом|теперь|пожалуйста)\s+/,'').replace(/[.!?]+$/,'');if(!q)return;
 const alias={'гпт':'chatgpt','чат гпт':'chatgpt','чатгпт':'chatgpt','chatgpt':'chatgpt','грок':'grok','grok':'grok','грока':'grok','клод':'claude','claude':'claude','перплексити':'perplexity','алису':'alice','яндекс алису':'alice','яндекс':'yandex','яндекс музыку':'music','музыку':'music','ютуб':'youtube','телеграм':'telegram','инстаграм':'instagram','карты':'maps'};
+if(/^(?:открой|включи|запусти|покажи)\s+(?:камеру|видеокамеру)$/.test(q)){page('camera');say('Открываю камеру');return}
+if(/^(?:открой|начни|запусти|создай|покажи)\s+(?:видеозвонок|видеосвязь|видеокомнату)$/.test(q)){page('videocall');say('Открываю видеосвязь');return}
 const pageName=q.match(/^(?:открой|покажи)\s+(нейросети|избранное|настройки|главную|сервисы)$/);if(pageName){page(({нейросети:'ai',избранное:'favorites',настройки:'settings',главную:'home',сервисы:'services'})[pageName[1]]);say('Открываю');return}
 if(/^(?:позвони|набери)\b/.test(q)){phone(false);say('Открываю телефон');return}
 if(/^(?:напиши смс|напиши сообщение)\b/.test(q)){phone(true);say('Открываю сообщения');return}
@@ -84,6 +124,70 @@ const near=q.match(/^(?:найди|покажи|поищи)\s+(?:мне\s+)?(?:�
 const url=safeUrl(raw.trim());if(url&&raw.includes('.')){openSite(url);return}const search=q.replace(/^(найди|поищи|поиск)\s+/,'');openSite('https://www.google.com/search?q='+encodeURIComponent(search));say('Ищу')}
 $('go').onclick=()=>execute($('query').value);$('query').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('go').click();$('query').blur()}};
 const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null;$('voice').onclick=()=>{if(!Speech){show('В Safari голосовой ввод недоступен. Используй клавиатуру.');return}if(rec){rec.stop();return}try{rec=new Speech();rec.lang='ru-RU';rec.continuous=false;rec.interimResults=false;$('status').textContent='🎙 Слушаю одну команду…';$('voice').textContent='■';rec.onresult=e=>{const text=e.results?.[0]?.[0]?.transcript||'';$('query').value=text;if(text)execute(text)};rec.onerror=e=>show('Микрофон: '+(e.error||'ошибка'));rec.onend=()=>{rec=null;$('status').textContent='Одно нажатие — одна команда';$('voice').textContent='🎙'};rec.start()}catch{rec=null;show('Голосовой ввод недоступен')}};
+
+// Media permissions are requested only after the user taps Start.
+let activeStream=null,recorder=null,recorded=[],recording=false,face='environment',outputUrl=null;
+const preview=$('cameraPreview'),status=$('cameraStatus');
+function cameraMessage(t){status.textContent=t}
+function clearOutput(){if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null}$('cameraOutput').replaceChildren();$('cameraOutput').classList.remove('on')}
+function stopCamera(){if(recorder&&recorder.state==='recording'){try{recorder.stop()}catch{}}
+if(activeStream){activeStream.getTracks().forEach(t=>t.stop());activeStream=null}
+preview.pause();preview.srcObject=null;preview.classList.remove('on');$('cameraEmpty').style.display='block';cameraMessage('Камера выключена')}
+async function startCamera(){stopCamera();clearOutput();
+if(!navigator.mediaDevices?.getUserMedia){cameraMessage('Встроенная камера недоступна в этом браузере. Попробуй «Фото iPhone».');return}
+try{activeStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:face}},audio:false});
+preview.srcObject=activeStream;preview.classList.add('on');$('cameraEmpty').style.display='none';await preview.play();
+cameraMessage('Камера включена · видео остаётся на устройстве')}
+catch(err){stopCamera();cameraMessage('Нет доступа к камере: '+(err?.name||'ошибка')+'. Используй стандартную камеру iPhone.')}}
+$('cameraStart').onclick=startCamera;$('cameraStop').onclick=stopCamera;
+$('cameraFlip').onclick=()=>{face=face==='environment'?'user':'environment';startCamera()};
+$('cameraPhoto').onclick=()=>{if(!activeStream||!preview.videoWidth){cameraMessage('Сначала включи камеру');return}
+try{const canvas=document.createElement('canvas');canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;canvas.getContext('2d').drawImage(preview,0,0);
+canvas.toBlob(blob=>{if(!blob){cameraMessage('Не получилось сохранить фото');return}
+clearOutput();outputUrl=URL.createObjectURL(blob);const img=el('img');img.src=outputUrl;img.alt='Сделанное фото';
+const a=el('a',null,'↓ Сохранить / поделиться фото');a.href=outputUrl;a.download='AIRUSS-photo-'+Date.now()+'.png';a.target='_blank';$('cameraOutput').append(img,a);$('cameraOutput').classList.add('on');cameraMessage('Фото готово — нажми «Сохранить / поделиться»')},'image/png')}
+catch(e){cameraMessage('Ошибка фотографии: '+e.message)}};
+$('cameraRecord').onclick=async()=>{if(!activeStream){cameraMessage('Сначала включи камеру');return}if(recording)return;if(!window.MediaRecorder){cameraMessage('Safari не поддерживает запись в этом режиме. Используй «Видео iPhone».');return}
+try{const mic=await navigator.mediaDevices.getUserMedia({audio:true});const combo=new MediaStream([...activeStream.getVideoTracks(),...mic.getAudioTracks()]);
+const mime=['video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported?.(x));
+recorder=new MediaRecorder(combo,mime?{mimeType:mime}:undefined);recorded=[];recorder.ondataavailable=e=>{if(e.data.size)recorded.push(e.data)};
+recorder.onstop=()=>{mic.getTracks().forEach(t=>t.stop());recording=false;const type=recorder.mimeType||'video/mp4';
+if(recorded.length){clearOutput();const blob=new Blob(recorded,{type});outputUrl=URL.createObjectURL(blob);
+const v=el('video');v.src=outputUrl;v.controls=true;v.playsInline=true;v.autoplay=false;
+const a=el('a',null,'↓ Сохранить / поделиться видео');a.href=outputUrl;a.download='AIRUSS-video-'+Date.now()+(type.includes('webm')?'.webm':'.mp4');a.target='_blank';
+$('cameraOutput').append(v,a);$('cameraOutput').classList.add('on');cameraMessage('Видео готово · сохранение доступно по ссылке');
+}else cameraMessage('Не удалось записать видео')};
+recorder.onerror=()=>cameraMessage('Ошибка записи видео');
+recorder.start(750);recording=true;cameraMessage('● Идёт запись. Нажми «Остановить запись»')}
+catch(err){cameraMessage('Запись недоступна: '+(err?.name||'ошибка')+'. Используй «Видео iPhone».')}};
+$('cameraStopRecord').onclick=()=>{if(recorder?.state==='recording')recorder.stop();else cameraMessage('Запись не запущена')};
+for(const id of ['nativePhoto','nativeVideo'])$(id).onchange=e=>{const file=e.target.files?.[0];if(!file)return;
+clearOutput();outputUrl=URL.createObjectURL(file);let media;
+if(file.type.startsWith('video/')){media=el('video');media.src=outputUrl;media.controls=true;media.playsInline=true}else{media=el('img');media.src=outputUrl;media.alt='Файл камеры'}
+const a=el('a',null,'↓ Сохранить файл');a.href=outputUrl;a.download=file.name||'AIRUSS-media';$('cameraOutput').append(media,a);$('cameraOutput').classList.add('on');cameraMessage('Файл выбран локально — AIRUSS ничего не загрузил в сеть')};
+// Calls use a third-party hosted WebRTC meeting room. No AIRUSS signaling backend exists.
+let meetingUrl='';
+function makeRoom(){if(!globalThis.crypto?.getRandomValues){show('Для защищённой комнаты нужен современный браузер');return}
+const rnd=new Uint8Array(18);crypto.getRandomValues(rnd);
+const slug=Array.from(rnd,x=>x.toString(16).padStart(2,'0')).join('');
+meetingUrl='https://meet.jit.si/AIRUSS-'+slug;
+$('callLink').textContent=meetingUrl;$('callRoom').hidden=false;
+show('Комната создана. Пригласи друга по ссылке')}
+$('videoNew').onclick=makeRoom;$('callReset').onclick=makeRoom;
+$('callJoin').onclick=()=>{if(meetingUrl)openSite(meetingUrl)};
+$('callCopy').onclick=async()=>{if(!meetingUrl)return;try{await navigator.clipboard.writeText(meetingUrl);show('Ссылка скопирована')}catch{show('Скопируй ссылку вручную из поля выше')}};
+$('callShare').onclick=async()=>{if(!meetingUrl)return;try{
+if(navigator.share){await navigator.share({title:'AIRUSS — видеозвонок',text:'Присоединяйся к видеозвонку',url:meetingUrl})}
+else{await navigator.clipboard.writeText(meetingUrl);show('Ссылка скопирована — отправь другу')}
+}catch(e){if(e.name!=='AbortError')show('Нажми «Скопировать»')}};
+$('joinExisting').onclick=()=>{const v=$('joinInput').value.trim();let u;
+if(/^https:\/\/meet\.jit\.si\/AIRUSS-[0-9a-f]{36}$/i.test(v))u=v;
+else if(/^AIRUSS-[0-9a-f]{36}$/i.test(v))u='https://meet.jit.si/'+v;
+else{show('Вставь ссылку комнаты AIRUSS из приглашения');return}
+openSite(u)};
+window.addEventListener('pagehide',stopCamera);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopCamera()});
+
 render();if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{}));
 })();
 </script></body></html>
