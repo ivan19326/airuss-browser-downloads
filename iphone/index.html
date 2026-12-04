@@ -35,7 +35,7 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus
 .privacy-note{font-size:12px;line-height:1.5;color:#b1c8e1}
 </style></head>
 <body><main class="wrap"><header class="head"><div class="brand"><div class="logo">✦</div><div><div class="word">AIRUSS</div><div class="sub">MOBILE · IPHONE</div></div></div><button id="info" class="smallbtn" aria-label="Инструкция">ⓘ</button></header>
-<div class="tag"><span class="dot"></span> iOS WEB BETA 0.1 · Без APK</div>
+<div class="tag"><span class="dot"></span> iOS WEB BETA 0.1.1 · Без APK</div>
 <section class="page on" id="home"><div class="hero"><div class="over">НЕЙРОСЕТИ · ПОИСК · СЕРВИСЫ</div><h1>Привет!<br>Я АЙРУСС.</h1><p>Любимые сайты и AI-чаты на iPhone. Управление без сложных настроек.</p><div class="search"><input id="query" type="search" enterkeyhint="search" placeholder="Поиск или голосовая команда" aria-label="Команда"><button id="voice" aria-label="Диктовать">🎙</button><button id="go" aria-label="Найти">➜</button></div><div class="status" id="status">Попробуй: «Открой Grok» или «найди исполнителя Кино»</div></div>
 <div class="section"><div class="sectop"><h2>★ Избранное</h2><button class="smallbtn" id="addHome" aria-label="Добавить сайт">＋</button></div><div class="grid" id="homeFav"></div></div>
 <div class="section"><div class="sectop"><h2>✦ Нейросети</h2><span class="muted">Отдельные чаты</span></div><div class="grid" id="homeAi"></div></div>
@@ -65,7 +65,7 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus
 <p class="privacy-note">При нажатии «Войти в звонок» ты покидаешь AIRUSS и переходишь на <strong>meet.jit.si</strong>. Там отдельно запросят камеру/микрофон; создателю встречи может понадобиться авторизация Jitsi. AIRUSS не получает видеопоток и не хранит звонки.</p>
 </div></section>
 <section class="page" id="favorites"><div class="section"><div class="sectop"><h2>★ Избранное</h2><button class="smallbtn" id="addFav" aria-label="Добавить сайт">＋</button></div><p class="muted">Добавляй любые HTTPS-сайты. Настройки сохраняются только на твоём iPhone.</p><div class="list" id="favList"></div></div></section>
-<section class="page" id="settings"><div class="section"><h2>⚙ Настройки</h2><div class="card"><strong>Установить на главный экран</strong><p>Открой Safari → Поделиться → «На экран Домой» → «Добавить». У AIRUSS появится значок.</p><button class="btn primary" id="guide">Показать инструкцию</button></div><div class="card"><strong>Голос</strong><p>Микрофон запускается только по нажатию. Safari может не поддерживать голосовое распознавание; постоянного прослушивания нет.</p><label><input id="tts" type="checkbox" checked> Озвучивать ответы</label></div><div class="card"><strong>Приватность</strong><p>Избранное хранится локально. Никаких API-ключей или личных паролей AIRUSS не собирает.</p><button class="btn" id="reset">Сбросить избранное</button></div><p class="muted">AIRUSS iPhone Web Beta 0.1 · не является нативным приложением TestFlight.</p></div></section></main>
+<section class="page" id="settings"><div class="section"><h2>⚙ Настройки</h2><div class="card"><strong>Установить на главный экран</strong><p>Открой Safari → Поделиться → «На экран Домой» → «Добавить». У AIRUSS появится значок.</p><button class="btn primary" id="guide">Показать инструкцию</button></div><div class="card"><strong>Голос</strong><p>Микрофон запускается только по нажатию. Safari может не поддерживать голосовое распознавание; постоянного прослушивания нет.</p><label><input id="tts" type="checkbox" checked> Озвучивать ответы</label></div><div class="card"><strong>Приватность</strong><p>Избранное хранится локально. Никаких API-ключей или личных паролей AIRUSS не собирает.</p><button class="btn" id="reset">Сбросить избранное</button></div><p class="muted">AIRUSS iPhone Web Beta 0.1.1 · не является нативным приложением TestFlight.</p></div></section></main>
 <nav class="nav" aria-label="Навигация"><button class="on" data-page="home"><span class="ico">⌂</span>Главная</button><button data-page="ai"><span class="ico">✦</span>AI-чаты</button><button data-page="services"><span class="ico">▦</span>Сервисы</button><button data-page="favorites"><span class="ico">★</span>Избранное</button><button data-page="settings"><span class="ico">⚙</span>Настройки</button></nav>
 <div class="modal" id="modal"><div class="modalinner"><h3 id="modalTitle"></h3><div id="modalContent"></div><button class="btn" style="width:100%" id="closeModal">Закрыть</button></div></div><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -130,6 +130,19 @@ let activeStream=null,recorder=null,recorded=[],recording=false,face='environmen
 const preview=$('cameraPreview'),status=$('cameraStatus');
 function cameraMessage(t){status.textContent=t}
 function clearOutput(){if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null}$('cameraOutput').replaceChildren();$('cameraOutput').classList.remove('on')}
+function addMediaShare(blob,filename){
+ const btn=el('button','btn primary','↗ Поделиться / Сохранить на iPhone');btn.type='button';
+ btn.style.width='100%';btn.style.marginTop='10px';
+ btn.onclick=async()=>{
+  if(!navigator.share || typeof File==='undefined'){show('Открой ссылку «Сохранить / поделиться» ниже');return}
+  try{
+   const file=new File([blob],filename,{type:blob.type||'application/octet-stream'});
+   if(navigator.canShare && !navigator.canShare({files:[file]})){show('iPhone не поддерживает передачу этого формата');return}
+   await navigator.share({files:[file],title:'AIRUSS — '+filename})
+  }catch(e){if(e.name!=='AbortError')show('Сохранение через «Поделиться» недоступно — попробуй ссылку ниже')}
+ };
+ $('cameraOutput').append(btn)
+}
 function stopCamera(){if(recorder&&recorder.state==='recording'){try{recorder.stop()}catch{}}
 if(activeStream){activeStream.getTracks().forEach(t=>t.stop());activeStream=null}
 preview.pause();preview.srcObject=null;preview.classList.remove('on');$('cameraEmpty').style.display='block';cameraMessage('Камера выключена')}
@@ -145,7 +158,7 @@ $('cameraPhoto').onclick=()=>{if(!activeStream||!preview.videoWidth){cameraMessa
 try{const canvas=document.createElement('canvas');canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;canvas.getContext('2d').drawImage(preview,0,0);
 canvas.toBlob(blob=>{if(!blob){cameraMessage('Не получилось сохранить фото');return}
 clearOutput();outputUrl=URL.createObjectURL(blob);const img=el('img');img.src=outputUrl;img.alt='Сделанное фото';
-const a=el('a',null,'↓ Сохранить / поделиться фото');a.href=outputUrl;a.download='AIRUSS-photo-'+Date.now()+'.png';a.target='_blank';$('cameraOutput').append(img,a);$('cameraOutput').classList.add('on');cameraMessage('Фото готово — нажми «Сохранить / поделиться»')},'image/png')}
+const a=el('a',null,'↓ Сохранить / поделиться фото');a.href=outputUrl;a.download='AIRUSS-photo-'+Date.now()+'.png';a.target='_blank';$('cameraOutput').append(img);addMediaShare(blob,'AIRUSS-photo-'+Date.now()+'.png');$('cameraOutput').append(a);$('cameraOutput').classList.add('on');cameraMessage('Фото готово · выбери «Поделиться / Сохранить»')},'image/png')}
 catch(e){cameraMessage('Ошибка фотографии: '+e.message)}};
 $('cameraRecord').onclick=async()=>{if(!activeStream){cameraMessage('Сначала включи камеру');return}if(recording)return;if(!window.MediaRecorder){cameraMessage('Safari не поддерживает запись в этом режиме. Используй «Видео iPhone».');return}
 try{const mic=await navigator.mediaDevices.getUserMedia({audio:true});const combo=new MediaStream([...activeStream.getVideoTracks(),...mic.getAudioTracks()]);
@@ -155,7 +168,7 @@ recorder.onstop=()=>{mic.getTracks().forEach(t=>t.stop());recording=false;const 
 if(recorded.length){clearOutput();const blob=new Blob(recorded,{type});outputUrl=URL.createObjectURL(blob);
 const v=el('video');v.src=outputUrl;v.controls=true;v.playsInline=true;v.autoplay=false;
 const a=el('a',null,'↓ Сохранить / поделиться видео');a.href=outputUrl;a.download='AIRUSS-video-'+Date.now()+(type.includes('webm')?'.webm':'.mp4');a.target='_blank';
-$('cameraOutput').append(v,a);$('cameraOutput').classList.add('on');cameraMessage('Видео готово · сохранение доступно по ссылке');
+$('cameraOutput').append(v);addMediaShare(blob,'AIRUSS-video-'+Date.now()+(type.includes('webm')?'.webm':'.mp4'));$('cameraOutput').append(a);$('cameraOutput').classList.add('on');cameraMessage('Видео готово · выбери «Поделиться / Сохранить»');
 }else cameraMessage('Не удалось записать видео')};
 recorder.onerror=()=>cameraMessage('Ошибка записи видео');
 recorder.start(750);recording=true;cameraMessage('● Идёт запись. Нажми «Остановить запись»')}
@@ -164,7 +177,7 @@ $('cameraStopRecord').onclick=()=>{if(recorder?.state==='recording')recorder.sto
 for(const id of ['nativePhoto','nativeVideo'])$(id).onchange=e=>{const file=e.target.files?.[0];if(!file)return;
 clearOutput();outputUrl=URL.createObjectURL(file);let media;
 if(file.type.startsWith('video/')){media=el('video');media.src=outputUrl;media.controls=true;media.playsInline=true}else{media=el('img');media.src=outputUrl;media.alt='Файл камеры'}
-const a=el('a',null,'↓ Сохранить файл');a.href=outputUrl;a.download=file.name||'AIRUSS-media';$('cameraOutput').append(media,a);$('cameraOutput').classList.add('on');cameraMessage('Файл выбран локально — AIRUSS ничего не загрузил в сеть')};
+const a=el('a',null,'↓ Сохранить файл');a.href=outputUrl;a.download=file.name||'AIRUSS-media';$('cameraOutput').append(media);addMediaShare(file,file.name||'AIRUSS-media');$('cameraOutput').append(a);$('cameraOutput').classList.add('on');cameraMessage('Файл выбран локально — AIRUSS ничего не загрузил в сеть')};
 // Calls use a third-party hosted WebRTC meeting room. No AIRUSS signaling backend exists.
 let meetingUrl='';
 function makeRoom(){if(!globalThis.crypto?.getRandomValues){show('Для защищённой комнаты нужен современный браузер');return}
